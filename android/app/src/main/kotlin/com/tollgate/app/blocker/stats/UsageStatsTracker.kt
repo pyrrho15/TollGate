@@ -72,8 +72,11 @@ object UsageStatsTracker {
      * Called on a timer with the package of the currently focused window, or null when
      * it cannot be determined. This is what keeps a session alive during quiet
      * periods (a video playing with no UI updates) and ends it promptly on leaving.
+     *
+     * Returns whether a session is active afterwards, so the caller can slow its
+     * timer to a heartbeat when nothing is being measured (battery).
      */
-    fun onTick(context: Context, activePackage: String?) {
+    fun onTick(context: Context, activePackage: String?): Boolean {
         val targetId = activePackage?.let { SupportedTargets.forPackage(it)?.id }
         val now = SystemClock.uptimeMillis()
         synchronized(lock) {
@@ -82,6 +85,7 @@ object UsageStatsTracker {
             } else if (activeTargetId != null && now - lastSignalMs > IDLE_TIMEOUT_MS) {
                 commit(context)
             }
+            return activeTargetId != null
         }
     }
 

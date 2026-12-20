@@ -142,13 +142,15 @@ final _cases = <String, _Case>{
     ),
     'Take a break',
   ),
-  'paused': _Case(
+  'auto-arms once permission exists': _Case(
+    // Old installs can still report master off; the controller arms it by itself
+    // instead of asking the user for another tap.
     BlockerState(
       accessibilityEnabled: true,
       masterEnabled: false,
       targets: _allTargets(enabled: true),
     ),
-    'Turn protection on',
+    'Take a break',
   ),
   'no feeds selected': _Case(
     BlockerState(

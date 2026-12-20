@@ -44,7 +44,7 @@ Kotlin (native)  →  accessibility service, detection, action   [android/app/sr
 - `lib/` — Flutter UI only. `data/services/blocker_platform_service.dart` is the single
   place that touches platform channels.
 - `android/.../blocker/` — the engine:
-  - `ShortVideoBlockerService.kt` — the `AccessibilityService` (event plumbing, throttle, Back)
+  - `ShortVideoBlockerService.kt` — the `AccessibilityService` (event plumbing, throttling, Back). Its ticker adapts to what is happening — 5s while a monitored app is in the foreground, 15s during a break, a 60s heartbeat otherwise, and nothing at all while the screen is off — so an idle phone costs almost no battery.
   - `detection/ShortFeedDetector.kt` — pure matching rules, no Android UI dependency
   - `TargetApp.kt` — the registry of supported feeds and their detection rules
   - `stats/UsageStatsTracker.kt` — on-device screen-time/block counting (see Stats below)
@@ -67,9 +67,10 @@ the block" is deliberately not a switch:
 - **The reminder is pinned.** While a break runs, an ongoing notification shows the time
   left; if you clear it, it comes straight back, and it has a "Block now" action.
 
-The master on/off switch is gone on purpose: protection is armed once and can only be
-paused through the budgeted break. (The nuclear option — revoking the accessibility
-permission in Android Settings — always remains, as it must on a phone you own.)
+The master on/off switch is gone on purpose: protection arms itself (the native
+default is armed) and can only be paused through the budgeted break. (The nuclear
+option — revoking the accessibility permission in Android Settings — always remains,
+as it must on a phone you own.)
 
 ### Stats (no extra permission)
 
@@ -78,7 +79,7 @@ counted **without any new permission**, from the same accessibility events the b
 already receives:
 
 - A session starts when the app becomes active and ends when it leaves the foreground
-  (confirmed by a 2-second poll of the focused window) or after a 15-second idle gap.
+  (confirmed by a poll of the focused window) or after a 15-second idle gap.
 - Totals are stored per day **and per app** in SharedPreferences (kept for 30 days).
 - Because Android only hands us events for the scoped packages, this is deliberately an
   *estimate* of foreground time, not a forensic measurement.
@@ -207,10 +208,10 @@ debug builds behave differently for background services.
 > settings"**, then try again.
 
 1. Open TollGate → **Open accessibility settings** → enable **TollGate Short Block**.
-2. Back in the app, the status should say **Protecting**; tap **Turn on protection**.
-3. Open YouTube → swipe into a Short → you should be bounced back. Normal videos still play.
-4. Same for Instagram → Reels tab, and Facebook → Reels tab. TikTok bounces you out on open.
-5. To take a break, tap **Take a break** and type the sentence. The pinned notification
+2. That's it — blocking arms itself the moment you come back. Open YouTube → swipe
+   into a Short → you should be bounced back. Normal videos still play.
+3. Same for Instagram → Reels tab, and Facebook → Reels tab. TikTok bounces you out on open.
+4. To take a break, tap **Take a break** and type the sentence. The pinned notification
    appears; it disappears when you re-block or the budget runs out.
 
 ## Phase 1 scope

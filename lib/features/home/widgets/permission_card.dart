@@ -68,7 +68,9 @@ class PermissionCard extends StatelessWidget {
             ),
             const _Step(
               index: 4,
-              text: 'Turn the toggle on. This screen updates by itself.',
+              text:
+                  'Turn the toggle on. That\'s the whole setup — blocking starts '
+                  'by itself the moment you come back.',
             ),
             const SizedBox(height: 16),
             SizedBox(

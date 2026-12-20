@@ -16,8 +16,14 @@ object BlockerPrefs {
     private fun prefs(context: Context) =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
+    /**
+     * Armed by default: blocking starts the moment the accessibility permission is
+     * granted, so setup is a single OS step. The UI offers no way to turn this off —
+     * only a budgeted break can pause blocking — so there is no state for which the
+     * default should be "off".
+     */
     fun isMasterEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_MASTER, false)
+        prefs(context).getBoolean(KEY_MASTER, true)
 
     fun setMasterEnabled(context: Context, enabled: Boolean) =
         prefs(context).edit().putBoolean(KEY_MASTER, enabled).apply()

@@ -24,6 +24,7 @@ class HomeController extends ChangeNotifier {
 
   Future<void> init() async {
     await _load();
+    _autoArm();
     // Native pushes on permission changes and service (dis/re)connect. Failures here
     // are not fatal: the screen can still be refreshed manually.
     _subscription = _service.stateStream.listen(
@@ -31,9 +32,21 @@ class HomeController extends ChangeNotifier {
         _state = next;
         _error = null;
         notifyListeners();
+        _autoArm();
       },
       onError: (_) {},
     );
+  }
+
+  /// Blocking arms itself: the moment the accessibility permission is granted,
+  /// master protection switches on without asking. The UI deliberately offers no
+  /// way to disarm, so this can never override a user choice — it just removes a
+  /// manual step from setup.
+  void _autoArm() {
+    final state = _state;
+    if (state != null && state.accessibilityEnabled && !state.masterEnabled) {
+      enableProtection();
+    }
   }
 
   Future<void> refresh() => _load();
